@@ -1,0 +1,81 @@
+// SQLite datasource - bundled file DB suitable for single-site server
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Minimal starter model; we'll expand with clinic entities later
+model Patient {
+  id        String        @id @default(cuid())
+  code      String        @unique
+  fullName  String
+  phone     String?       @unique
+  gender    String?
+  birthDate DateTime?
+  address   String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  refractions Refraction[]
+  invoices    Invoice[]
+}
+
+model Refraction {
+  id        String   @id @default(cuid())
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+  // Right eye (OD)
+  odSph     String?
+  odCyl     String?
+  odAx      String?
+  odAdd     String?
+  odNeed    String? // near | far | bifocal | progressive
+  // Left eye (OS)
+  osSph     String?
+  osCyl     String?
+  osAx      String?
+  osAdd     String?
+  osNeed    String?
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  price     Int      @default(0)
+  quantity  Int      @default(0)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items     InvoiceItem[]
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  code      String        @unique
+  patient   Patient       @relation(fields: [patientId], references: [id])
+  patientId String
+  status    String        @default("UNPAID")
+  total     Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  items     InvoiceItem[]
+}
+
+model InvoiceItem {
+  id         String   @id @default(cuid())
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id])
+  invoiceId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  productId  String
+  quantity   Int      @default(1)
+  unitPrice  Int      @default(0)
+}
+
+
+
